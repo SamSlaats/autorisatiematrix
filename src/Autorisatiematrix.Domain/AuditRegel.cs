@@ -58,6 +58,24 @@ public sealed class AuditRegel
 
     }
 
+    //Alleen voor EF Core, bij het teruglezen uit de database.
+    //Geen controles: een opgeslagen regel is al gecontroleerd, en strengere regels later mogen oude regels niet onleesbaar maken.
+    private AuditRegel(long id, DateTime tijdstip, SoortWijziging soortWijziging, OnderwerpSoort onderwerpCategorie, Guid onderwerpId, string onderwerpNaam, Guid doorId, string doorNaam, string? voor, string na, string reden)
+    {
+        Id = id;
+        Tijdstip = tijdstip;
+        SoortWijziging = soortWijziging;
+        OnderwerpCategorie = onderwerpCategorie;
+        OnderwerpId = onderwerpId;
+        OnderwerpNaam = onderwerpNaam;
+        DoorNaam = doorNaam;
+        DoorId = doorId;
+        Voor = voor;
+        Na = na;
+        Reden = reden;
+    }
+
+
     public long Id { get; private set;  }
     
     public DateTime Tijdstip { get; }

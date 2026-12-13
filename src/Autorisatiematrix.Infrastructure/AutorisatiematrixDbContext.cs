@@ -12,6 +12,7 @@ public sealed class AutorisatiematrixDbContext : DbContext
 
     public DbSet<Rol> Rollen => Set<Rol>();
     public DbSet<Medewerker> Medewerkers => Set<Medewerker>();
+    public DbSet<AuditRegel> AuditRegels => Set<AuditRegel>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
