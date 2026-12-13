@@ -17,7 +17,7 @@ internal sealed class AuditRegelConfiguratie : IEntityTypeConfiguration<AuditReg
         builder.Property(a => a.DoorNaam).IsRequired().HasMaxLength(100);
         builder.Property(a => a.Reden).IsRequired().HasMaxLength(256);
         builder.Property(a => a.Na).IsRequired();
-        builder.Property(a => a.Tijdstip).IsRequired();
+        builder.Property(a => a.Tijdstip).IsRequired().HasConversion(tijdwijziging => tijdwijziging, tijdwijziging => DateTime.SpecifyKind(tijdwijziging, DateTimeKind.Utc));
         builder.Property(a => a.OnderwerpId).IsRequired();
         builder.Property(a => a.DoorId).IsRequired();
         builder.Property(a => a.Voor).IsRequired(false);
