@@ -46,4 +46,38 @@ public class AuditRegelOpslagTests
 
         regelsTellen.ShouldBe(verwachteregels);
     }
+
+    [Fact]
+    public void AuditRegel_Bijwerken_WordtGeweigerd()
+    {
+        using var verbinding = new SqliteConnection("DataSource=:memory:");
+        verbinding.Open();
+        var opties = new DbContextOptionsBuilder<AutorisatiematrixDbContext>()
+            .UseSqlite(verbinding)
+            .Options;
+        
+        using (var context = new AutorisatiematrixDbContext(opties))
+        {
+            context.Database.Migrate();
+            var tijdstip = new DateTime(2026, 11, 21, 19, 30, 0, DateTimeKind.Utc);
+            var soortWijziging = SoortWijziging.RolAangemaakt;
+            var onderwerpCategorie = OnderwerpSoort.Rol;
+            var onderwerpId = Guid.NewGuid();
+            var onderwerpNaam = "Planner";
+            var doorId = Guid.NewGuid();
+            var doorNaam = "Kevin Smit";
+            string? voor = null;
+            var na = "AUTH-TMS-Gebruiker, AUTH-TMS-Planner";
+            var reden = "Test";
+            context.AuditRegels.Add(new AuditRegel(tijdstip, soortWijziging, onderwerpCategorie, onderwerpId, onderwerpNaam, doorId, doorNaam, voor, na, reden));
+            context.SaveChanges();
+        }
+
+        using var updatecontext = new AutorisatiematrixDbContext(opties);
+        Should.Throw<SqliteException>(() => updatecontext.AuditRegels.ExecuteUpdate(s => s.SetProperty(a => a.Reden, "Gewijzigd")));
+
+        using var ophaalcontext = new AutorisatiematrixDbContext(opties);
+        var opgehaaldeRegel = ophaalcontext.AuditRegels.Single();
+        opgehaaldeRegel.Reden.ShouldBe("Test");
+    }
 }

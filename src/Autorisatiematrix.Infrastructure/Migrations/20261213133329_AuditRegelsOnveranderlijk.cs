@@ -14,7 +14,15 @@ namespace Autorisatiematrix.Infrastructure.Migrations
                 CREATE TRIGGER AuditRegels_GeenVerwijderen
                 BEFORE DELETE ON AuditRegels
                 BEGIN
-                    SELECT RAISE(ABORT, 'Auditregels kunnen niet worden verwijderd,');
+                    SELECT RAISE(ABORT, 'Auditregels kunnen niet worden verwijderd.');
+                END;
+                """);
+            
+            migrationBuilder.Sql("""
+                CREATE TRIGGER AuditRegels_GeenWijzigen
+                BEFORE UPDATE ON AuditRegels
+                BEGIN
+                    SELECT RAISE(ABORT, 'Auditregels kunnen niet worden gewijzigd.');
                 END;
                 """);
         }
@@ -23,6 +31,8 @@ namespace Autorisatiematrix.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql("DROP TRIGGER AuditRegels_GeenVerwijderen");
+
+            migrationBuilder.Sql("DROP TRIGGER AuditRegels_GeenWijzigen");
         }
     }
 }
