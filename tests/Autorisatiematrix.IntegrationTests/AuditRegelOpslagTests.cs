@@ -116,4 +116,33 @@ public class AuditRegelOpslagTests
 
         regelsTellen.ShouldBe(verwachteregels);
     }
+
+    [Fact]
+    public void AuditRegel_DieNietAanDeControlesVoldoet_KanWordenTeruggelezen()
+    {
+        using var verbinding = new SqliteConnection("DataSource=:memory:");
+        verbinding.Open();
+        var opties = new DbContextOptionsBuilder<AutorisatiematrixDbContext>()
+            .UseSqlite(verbinding)
+            .Options;
+
+        using (var context = new AutorisatiematrixDbContext(opties))
+        {
+            context.Database.Migrate();
+            context.Database.ExecuteSqlRaw("""
+            INSERT INTO AuditRegels
+                (Tijdstip, SoortWijziging, OnderwerpCategorie, OnderwerpId, OnderwerpNaam,
+                DoorId, DoorNaam, Voor, Na, Reden)
+            VALUES
+                ('2026-11-21 19:30:00', 'RolAangemaakt', 'Rol', '11111111-1111-1111-1111-111111111111', 'Planner',
+                '22222222-2222-2222-2222-222222222222', 'Kevin Smit', NULL, 'AUTH-TMS-Gebruiker', '');
+            """);
+
+        }
+
+        using var ophaalcontext = new AutorisatiematrixDbContext(opties);
+        var opgehaaldeRegel = ophaalcontext.AuditRegels.Single();
+        opgehaaldeRegel.Reden.ShouldBe("");
+
+    }
 }
