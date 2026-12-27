@@ -15,12 +15,12 @@ public sealed class Medewerker
         Naam = naam;
     }
 
-    // Alleen voor EF Core, bij het teruglezen uit de database.
+    // Alleen voor EF Core, bij het teruglezen uit de database. EF vult de properties zelf in.
+    // Geen controles: een opgeslagen medewerker is al gecontroleerd.
 
-    private Medewerker(Guid id, string naam)
+    private Medewerker()
     {
-        Id = id;
-        Naam = naam;
+        Naam = null!;
     }
 
     public string Naam { get; }
