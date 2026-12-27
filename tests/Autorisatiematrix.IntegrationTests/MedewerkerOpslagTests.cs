@@ -74,4 +74,38 @@ public class MedewerkerOpslagTests
         opgehaaldeMedewerker.Naam.ShouldBe("");
 
     }
+
+    [Fact]
+    public void Uitzondering_DieNietAanDeControlesVoldoet_KanWordenTeruggelezen()
+    {
+        using var verbinding = new SqliteConnection("DataSource=:memory:");
+        verbinding.Open();
+        var opties = new DbContextOptionsBuilder<AutorisatiematrixDbContext>()
+            .UseSqlite(verbinding)
+            .Options;
+
+        using var context = (new AutorisatiematrixDbContext(opties));
+        {
+            context.Database.Migrate();
+            context.Database.ExecuteSqlRaw("""
+            INSERT INTO Medewerkers
+                (Id, Naam)
+            VALUES
+                ('33333333-3333-3333-3333-333333333333', 'Lisa')
+            """);
+            context.Database.ExecuteSqlRaw("""
+            INSERT INTO Uitzonderingen
+                (Id, Reden, Eigenaar, Vervaldatum, MedewerkerId, Recht)
+            VALUES
+                ('44444444-4444-4444-4444-444444444444', '', 'Kevin Smit', '2026-12-31', '33333333-3333-3333-3333-333333333333', 'AUTH-Boekhouding')
+            """);
+        }
+        
+        using var ophaalcontext = new AutorisatiematrixDbContext(opties);
+        var opgehaaldeMedewerker = ophaalcontext.Medewerkers
+            .Include(m => m.Uitzonderingen)
+            .Single();
+        var opgehaaldeUitzondering = opgehaaldeMedewerker.Uitzonderingen.Single();
+        opgehaaldeUitzondering.Reden.ShouldBe("");
+    }
 }
