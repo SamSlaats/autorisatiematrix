@@ -48,4 +48,30 @@ public class MedewerkerOpslagTests
             new[] { new Recht("AUTH-TMS-Gebruiker"), new Recht("AUTH-TMS-Planner"), new Recht("AUTH-Boekhouding") },
             ignoreOrder: true);
     }
+    
+    [Fact]
+    public void Medewerker_DieNietAanDeControlesVoldoet_KanWordenTeruggelezen()
+    {
+        using var verbinding = new SqliteConnection("DataSource=:memory:");
+        verbinding.Open();
+        var opties = new DbContextOptionsBuilder<AutorisatiematrixDbContext>()
+            .UseSqlite(verbinding)
+            .Options;
+
+        using (var context = new AutorisatiematrixDbContext(opties))
+        {
+            context.Database.Migrate();
+            context.Database.ExecuteSqlRaw("""
+            INSERT INTO Medewerkers
+                (Id, Naam)
+            VALUES
+                ('33333333-3333-3333-3333-333333333333', '')
+            """);
+        }
+
+        using var ophaalcontext = new AutorisatiematrixDbContext(opties);
+        var opgehaaldeMedewerker = ophaalcontext.Medewerkers.Single();
+        opgehaaldeMedewerker.Naam.ShouldBe("");
+
+    }
 }
